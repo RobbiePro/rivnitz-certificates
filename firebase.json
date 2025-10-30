@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "site": "rivnitz-certificates",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "README.md"
+    ],
+    "headers": [
+      {
+        "source": "**/*.ttf",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+        "source": "**/*.png",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000" }]
+      }
+    ]
+  }
+}
+
+

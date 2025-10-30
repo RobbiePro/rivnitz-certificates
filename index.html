@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחולל תעודות - ישועות ריבניץ</title>
+    <style>
+        @font-face {
+            font-family: 'Livorno';
+            src: url('LIVORNAREGULAR.TTF') format('truetype');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: all 0.3s;
+            font-family: 'Livorno', serif;
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .size-option {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .size-option:hover {
+            border-color: #cbd5e0;
+        }
+
+        .size-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #preview {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        #preview img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #718096;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .instructions {
+            background: #e6fffa;
+            border-right: 4px solid #319795;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #234e52;
+        }
+
+        .instructions strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎖️ מחולל תעודות</h1>
+        <p class="subtitle">ארגון ישועות ריבניץ</p>
+
+        <div class="instructions">
+            <strong>הוראות שימוש:</strong>
+            1. הקלידי את שם התורמת<br>
+            2. לחצי על "צרי תעודה"
+        </div>
+
+        <div class="input-group">
+            <label for="donorName">שם התורמת:</label>
+            <input type="text" id="donorName" placeholder="לדוגמה: שרה כהן" autofocus>
+        </div>
+
+        
+
+        
+
+        <button onclick="generateCertificate()">✨ צרי תעודה</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">יוצר תעודה...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div id="preview">
+            <img id="previewImage" alt="תעודה">
+            <button class="download-btn" onclick="downloadCertificate()">⬇️ הורידי תעודה</button>
+            <button onclick="resetForm()" style="background: #718096; margin-top: 10px;">🔄 צרי תעודה נוספת</button>
+        </div>
+
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <script>
+        let selectedFontSize = 30; // fixed size per request
+        let generatedImageData = null;
+        let nameYOffset = 16; // default offset
+
+// font size selector removed; size is fixed
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('donorName').value.trim();
+            
+            if (!name) {
+                showError('❌ אנא הזיני את שם התורמת');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.querySelector('button').disabled = true;
+
+            // Load the certificate template image
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            
+            img.onload = function() {
+                try {
+                    const canvas = document.getElementById('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Set canvas size to match image
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    // Draw the certificate template
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Configure text styling
+                    ctx.font = `${selectedFontSize}px Livorno, serif`;
+                    ctx.fillStyle = '#000000';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // Position for the name (baseline just above "היקרה והחשובה")
+                    // You can fine‑tune using the slider (nameYOffset)
+                    const x = canvas.width / 2;
+                    const baselineY = 410; // baseline calibrated for the template image
+                    const y = baselineY + nameYOffset;
+                    
+                    // Draw the name
+                    ctx.fillText(name, x, y);
+                    
+                    // Convert to image
+                    generatedImageData = canvas.toDataURL('image/jpeg', 0.95);
+                    
+                    // Show preview
+                    document.getElementById('previewImage').src = generatedImageData;
+                    document.getElementById('preview').style.display = 'block';
+                    
+                    // Hide loading
+                    document.getElementById('loading').style.display = 'none';
+                    document.querySelector('button').disabled = false;
+                    
+                } catch (error) {
+                    console.error('Error generating certificate:', error);
+                    showError('❌ שגיאה ביצירת התעודה. נסי שוב.');
+                    document.getElementById('loading').style.display = 'none';
+                    document.querySelector('button').disabled = false;
+                }
+            };
+            
+            img.onerror = function() {
+                showError('❌ שגיאה בטעינת תמונת התעודה');
+                document.getElementById('loading').style.display = 'none';
+                document.querySelector('button').disabled = false;
+            };
+            
+            // Load the uploaded certificate image
+            img.src = 'certificate-template.png';
+        }
+
+        function downloadCertificate() {
+            if (!generatedImageData) {
+                showError('❌ לא נמצאה תעודה להורדה');
+                return;
+            }
+            
+            const name = document.getElementById('donorName').value.trim();
+            const link = document.createElement('a');
+            link.download = `תעודה_${name.replace(/\s/g, '_')}.jpg`;
+            link.href = generatedImageData;
+            link.click();
+        }
+
+        function resetForm() {
+            document.getElementById('donorName').value = '';
+            document.getElementById('preview').style.display = 'none';
+            generatedImageData = null;
+            document.getElementById('donorName').focus();
+        }
+
+        // Allow Enter key to generate certificate
+        document.getElementById('donorName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateCertificate();
+            }
+        });
+
+        // Preload font
+        document.fonts.ready.then(function() {
+            console.log('Font loaded successfully');
+        });
+    </script>
+</body>
+</html>
